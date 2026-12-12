@@ -2,89 +2,144 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gross Profit Calculator</title>
   <link rel="stylesheet" href="main.css">
 </head>
 <body>
-  <h2>Gross Profit Margin Calculator</h2>
 
-  <div class="field">
-    <label>Cost ($):</label>
-    <input type="number" id="cost" step="0.01">
-  </div>
+<div class="app">
+  <header>
+    <h1>Gross Profit Calculator</h1>
+    <p>Calculate cost, sell price and gross profit margin.</p>
+  </header>
 
-  <div class="field">
-    <label>Sell Price ($):</label>
-    <input type="number" id="sell" step="0.01">
-  </div>
-
-  <div class="field">
-    <label>Gross Profit Margin (%):</label><br>
-    <button onclick="setGP(53)">53%</button>
-    <button onclick="setGP(58)">58%</button>
-    <button onclick="setGP(60)">60%</button>
-    <input type="number" id="gp" placeholder="Custom %" step="0.01">
-  </div>
-
-  <div class="field">
-    <div class="calc-buttons">
-      <button onclick="calcSell()">Calculate Sell Price</button>
-      <button onclick="calcCost()">Calculate Cost</button>
-      <button onclick="calcGP()">Calculate GP%</button>
+  <main>
+    <div class="field">
+      <label for="cost">Cost ($)</label>
+      <input type="number" id="cost" step="0.01" placeholder="Enter cost">
     </div>
-  </div>
 
-  <div class="result" id="result"></div>
+    <div class="field">
+      <label for="sell">Sell Price ($)</label>
+      <input type="number" id="sell" step="0.01" placeholder="Enter sell price">
+    </div>
 
-  <script>
-    function setGP(val) {
-      document.getElementById("gp").value = val;
+    <div class="field">
+      <label for="gp">Gross Profit Margin</label>
+
+      <div class="gp-slider">
+        <input
+          type="range"
+          id="gp-slider"
+          min="0"
+          max="99"
+          step="0.5"
+          value="53"
+        >
+        <span class="gp-value" id="gp-display">53%</span>
+      </div>
+
+      <input
+        type="number"
+        id="gp"
+        min="0"
+        max="99"
+        step="0.01"
+        value="53"
+        placeholder="Custom %"
+      >
+    </div>
+
+    <div class="field">
+      <div class="calc-buttons">
+        <button class="primary" onclick="calcSell()">Calculate Sell Price</button>
+        <button class="secondary" onclick="calcCost()">Calculate Cost</button>
+        <button class="secondary" onclick="calcGP()">Calculate GP%</button>
+      </div>
+    </div>
+
+    <div class="result" id="result"></div>
+  </main>
+</div>
+
+<script>
+  const slider = document.getElementById("gp-slider");
+  const gpInput = document.getElementById("gp");
+  const gpDisplay = document.getElementById("gp-display");
+
+  function updateGP(value) {
+    gpInput.value = value;
+    slider.value = value;
+    gpDisplay.textContent = `${value}%`;
+  }
+
+  slider.addEventListener("input", () => {
+    updateGP(slider.value);
+  });
+
+  gpInput.addEventListener("input", () => {
+    const value = parseFloat(gpInput.value);
+
+    if (!isNaN(value) && value >= 0 && value <= 99) {
+      slider.value = value;
+      gpDisplay.textContent = `${value}%`;
+    } else {
+      gpDisplay.textContent = gpInput.value ? `${gpInput.value}%` : "—";
+    }
+  });
+
+  function calcSell() {
+    const cost = parseFloat(document.getElementById("cost").value);
+    const gp = parseFloat(gpInput.value) / 100;
+
+    if (isNaN(cost) || isNaN(gp) || cost < 0 || gp < 0 || gp >= 1) {
+      document.getElementById("result").textContent = "Enter a valid cost and GP% below 100.";
+      return;
     }
 
-    function calcSell() {
-      let cost = parseFloat(document.getElementById("cost").value);
-      let gp = parseFloat(document.getElementById("gp").value) / 100;
+    const sellPrice = cost / (1 - gp);
 
-      if (isNaN(cost) || isNaN(gp)) {
-        document.getElementById("result").innerHTML = "Enter cost and GP%";
-        return;
-      }
+    document.getElementById("result").textContent =
+      `Sell Price: $${sellPrice.toFixed(2)}`;
 
-      let sellPrice = cost / (1 - gp);
-      document.getElementById("result").innerHTML =
-        `Sell Price: $${sellPrice.toFixed(2)}`;
-      document.getElementById("sell").value = sellPrice.toFixed(2);
+    document.getElementById("sell").value = sellPrice.toFixed(2);
+  }
+
+  function calcCost() {
+    const sell = parseFloat(document.getElementById("sell").value);
+    const gp = parseFloat(gpInput.value) / 100;
+
+    if (isNaN(sell) || isNaN(gp) || sell < 0 || gp < 0 || gp >= 1) {
+      document.getElementById("result").textContent = "Enter a valid sell price and GP% below 100.";
+      return;
     }
 
-    function calcCost() {
-      let sell = parseFloat(document.getElementById("sell").value);
-      let gp = parseFloat(document.getElementById("gp").value) / 100;
+    const cost = sell * (1 - gp);
 
-      if (isNaN(sell) || isNaN(gp)) {
-        document.getElementById("result").innerHTML = "Enter sell price and GP%";
-        return;
-      }
+    document.getElementById("result").textContent =
+      `Cost: $${cost.toFixed(2)}`;
 
-      let cost = sell * (1 - gp);
-      document.getElementById("result").innerHTML =
-        `Cost: $${cost.toFixed(2)}`;
-      document.getElementById("cost").value = cost.toFixed(2);
+    document.getElementById("cost").value = cost.toFixed(2);
+  }
+
+  function calcGP() {
+    const cost = parseFloat(document.getElementById("cost").value);
+    const sell = parseFloat(document.getElementById("sell").value);
+
+    if (isNaN(cost) || isNaN(sell) || sell <= 0 || cost < 0) {
+      document.getElementById("result").textContent = "Enter a valid cost and sell price.";
+      return;
     }
 
-    function calcGP() {
-      let cost = parseFloat(document.getElementById("cost").value);
-      let sell = parseFloat(document.getElementById("sell").value);
+    const gp = ((sell - cost) / sell) * 100;
 
-      if (isNaN(cost) || isNaN(sell) || sell <= 0) {
-        document.getElementById("result").innerHTML = "Enter cost and sell price";
-        return;
-      }
+    updateGP(gp.toFixed(2));
 
-      let gp = ((sell - cost) / sell) * 100;
-      document.getElementById("result").innerHTML =
-        `Gross Profit Margin: ${gp.toFixed(2)}%`;
-      document.getElementById("gp").value = gp.toFixed(2);
-    }
-  </script>
+    document.getElementById("result").textContent =
+      `Gross Profit Margin: ${gp.toFixed(2)}%`;
+  }
+</script>
+
 </body>
 </html>
