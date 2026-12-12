@@ -79,3 +79,43 @@ button:hover {
 .gp-buttons input {
   width: 80px;
 }
+
+.gp-slider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+.gp-slider input {
+  flex: 1;
+  padding: 0;
+  accent-color: var(--blue);
+}
+.gp-value {
+  min-width: 65px;
+  text-align: right;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+.field {
+  margin-bottom: 22px;
+}
+.calc-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.result {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--output-border);
+  background: var(--output-bg);
+  border-radius: 12px;
+  color: var(--output-title);
+  font-weight: 700;
+}
+.result:empty {
+  display: none;
+}
+
+    
