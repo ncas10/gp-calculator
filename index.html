@@ -1,141 +1,546 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gross Profit Calculator</title>
-  <link rel="stylesheet" href="main.css">
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#0b1120',
+              900: '#131c31',
+              850: '#19233c',
+              800: '#1e293b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Hide default browser number input spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Tabular numbers for clean vertical alignment */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle animated glow on active/calculated highlight */
+    @keyframes pulseHighlight {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .highlight-calc {
+      animation: pulseHighlight 0.8s ease-out;
+    }
+  </style>
 </head>
-<body>
+<body class="bg-[#0b1120] text-slate-100 font-sans min-h-screen flex items-center justify-center p-4 sm:p-6 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
-<div class="app">
-  <header>
-    <h1>Gross Profit Calculator</h1>
-    <p>Calculate cost, sell price and gross profit margin.</p>
-  </header>
+  <!-- Ambient Background Glow -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl"></div>
+  </div>
 
-  <main>
-    <div class="field">
-      <label for="cost">Cost ($)</label>
-      <input type="number" id="cost" step="0.01" placeholder="Enter cost">
-    </div>
-
-    <div class="field">
-      <label for="sell">Sell Price ($)</label>
-      <input type="number" id="sell" step="0.01" placeholder="Enter sell price">
-    </div>
-
-    <div class="field">
-      <label for="gp">Gross Profit Margin (%)</label>
-
-      <div class="gp-slider">
-       <input
-        type="range"
-        id="gp-slider"
-        min="0"
-        max="99"
-        step="0.5"
-        value="50"
-       >
-
-      <input
-        type="number"
-        id="gp"
-        min="0"
-        max="99"
-        step="0.01"
-        value="50"
-      >
-     </div>
-    </div>
-
-    <div class="field">
-      <div class="calc-buttons">
-        <button class="primary" onclick="calcSell()">Calculate Sell Price</button>
-        <button class="secondary" onclick="calcCost()">Calculate Cost</button>
-        <button class="secondary" onclick="calcGP()">Calculate GP%</button>
+  <!-- Main Calculator Card -->
+  <main class="relative w-full max-w-xl bg-[#131c31]/95 backdrop-blur-xl rounded-2xl border border-white/[0.08] shadow-[0_24px_60px_-15px_rgba(0,0,0,0.7)] p-6 sm:p-8 transition-all">
+    
+    <!-- Header Section -->
+    <header class="flex items-start justify-between gap-4 pb-6 border-b border-white/[0.07]">
+      <div>
+        <div class="flex items-center gap-2.5 mb-1.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <!-- Calculator / Trend Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </div>
+          <h1 class="text-2xl sm:text-[26px] font-bold tracking-tight text-white">
+            Gross Profit Calculator
+          </h1>
+        </div>
+        <p class="text-sm text-slate-400">
+          Calculate cost, sell price, and gross profit margin.
+        </p>
       </div>
+
+      <!-- Subtle Reset Button -->
+      <button
+        type="button"
+        id="resetBtn"
+        title="Clear all fields"
+        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 active:scale-95"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        Reset
+      </button>
+    </header>
+
+    <!-- Validation / Feedback Banner (Hidden by default) -->
+    <div
+      id="feedbackBanner"
+      role="alert"
+      class="hidden mt-5 px-4 py-3 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all"
+    >
+      <svg id="feedbackIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span id="feedbackText"></span>
     </div>
+
+    <!-- Form Inputs Section -->
+    <form id="gpForm" class="mt-6 space-y-5" onsubmit="return false;">
+      
+      <!-- Cost & Sell Price Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        
+        <!-- Cost ($) Input -->
+        <div>
+          <label for="costInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+            Cost
+          </label>
+          <div id="costWrapper" class="relative flex items-center rounded-xl bg-[#0b1120]/80 border border-white/[0.09] focus-within:border-emerald-500/70 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all duration-150">
+            <span class="pl-3.5 pr-2 text-slate-400 font-medium select-none">$</span>
+            <input
+              type="number"
+              id="costInput"
+              step="any"
+              min="0"
+              placeholder="0.00"
+              class="w-full bg-transparent py-3 pr-3.5 text-white placeholder-slate-600 text-base font-medium tabular-nums focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Sell Price ($) Input -->
+        <div>
+          <label for="sellPriceInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+            Sell Price
+          </label>
+          <div id="sellWrapper" class="relative flex items-center rounded-xl bg-[#0b1120]/80 border border-white/[0.09] focus-within:border-emerald-500/70 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all duration-150">
+            <span class="pl-3.5 pr-2 text-slate-400 font-medium select-none">$</span>
+            <input
+              type="number"
+              id="sellPriceInput"
+              step="any"
+              min="0"
+              placeholder="0.00"
+              class="w-full bg-transparent py-3 pr-3.5 text-white placeholder-slate-600 text-base font-medium tabular-nums focus:outline-none"
+            />
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Gross Profit Margin (%) Input + Quick Presets -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <label for="marginInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+            Gross Profit Margin
+          </label>
+          <span class="text-[11px] text-slate-500">Target % or quick-select</span>
+        </div>
+
+        <div id="marginWrapper" class="relative flex items-center rounded-xl bg-[#0b1120]/80 border border-white/[0.09] focus-within:border-emerald-500/70 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all duration-150">
+          <input
+            type="number"
+            id="marginInput"
+            step="any"
+            placeholder="25.0"
+            value="20"
+            class="w-full bg-transparent py-3 pl-3.5 pr-2 text-white placeholder-slate-600 text-base font-medium tabular-nums focus:outline-none"
+          />
+          <span class="pr-3.5 pl-2 text-slate-400 font-medium select-none">%</span>
+        </div>
+
+        <!-- Quick-Select Margin Preset Pills (Replaces Slider) -->
+        <div class="mt-2.5 flex flex-wrap items-center gap-1.5" role="group" aria-label="Margin preset percentages">
+          <span class="text-[11px] font-medium text-slate-500 mr-1">Presets:</span>
+          <button type="button" data-preset="15" class="preset-pill px-2.5 py-1 rounded-lg text-xs font-medium tabular-nums bg-white/[0.04] text-slate-300 hover:bg-white/[0.1] hover:text-white border border-white/[0.06] transition-all">15%</button>
+          <button type="button" data-preset="20" class="preset-pill px-2.5 py-1 rounded-lg text-xs font-medium tabular-nums bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all">20%</button>
+          <button type="button" data-preset="25" class="preset-pill px-2.5 py-1 rounded-lg text-xs font-medium tabular-nums bg-white/[0.04] text-slate-300 hover:bg-white/[0.1] hover:text-white border border-white/[0.06] transition-all">25%</button>
+          <button type="button" data-preset="30" class="preset-pill px-2.5 py-1 rounded-lg text-xs font-medium tabular-nums bg-white/[0.04] text-slate-300 hover:bg-white/[0.1] hover:text-white border border-white/[0.06] transition-all">30%</button>
+          <button type="button" data-preset="40" class="preset-pill px-2.5 py-1 rounded-lg text-xs font-medium tabular-nums bg-white/[0.04] text-slate-300 hover:bg-white/[0.1] hover:text-white border border-white/[0.06] transition-all">40%</button>
+          <button type="button" data-preset="50" class="preset-pill px-2.5 py-1 rounded-lg text-xs font-medium tabular-nums bg-white/[0.04] text-slate-300 hover:bg-white/[0.1] hover:text-white border border-white/[0.06] transition-all">50%</button>
+        </div>
+      </div>
+
+      <!-- Action Buttons Row -->
+      <div class="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <button
+          type="button"
+          id="calcSellBtn"
+          class="group relative flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.5)] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-emerald-400/60 active:scale-[0.98]"
+        >
+          <span>Calculate Sell Price</span>
+        </button>
+
+        <button
+          type="button"
+          id="calcCostBtn"
+          class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-sky-400/50 active:scale-[0.98]"
+        >
+          <span>Calculate Cost</span>
+        </button>
+
+        <button
+          type="button"
+          id="calcGpBtn"
+          class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-sky-400/50 active:scale-[0.98]"
+        >
+          <span>Calculate GP%</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Live Summary / Results Breakdown Card -->
+    <section aria-label="Financial Breakdown" class="mt-7 pt-6 border-t border-white/[0.07]">
+      <div class="rounded-xl bg-[#0b1120]/70 border border-white/[0.07] p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3.5">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Profitability Breakdown
+          </h2>
+          <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-400">
+            Awaiting values
+          </span>
+        </div>
+
+        <!-- Key Derived Metrics -->
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div class="p-3 rounded-lg bg-white/[0.02] border border-white/[0.05]">
+            <div class="text-xs text-slate-400 mb-1">Gross Profit ($)</div>
+            <div id="grossProfitDisplay" class="text-xl sm:text-2xl font-bold text-white tabular-nums tracking-tight">
+              $0.00
+            </div>
+          </div>
+
+          <div class="p-3 rounded-lg bg-white/[0.02] border border-white/[0.05]">
+            <div class="text-xs text-slate-400 mb-1">Markup (%)</div>
+            <div id="markupDisplay" class="text-xl sm:text-2xl font-bold text-sky-400 tabular-nums tracking-tight">
+              0.00%
+            </div>
+          </div>
+        </div>
+
+        <!-- Cost vs. Profit Share Visual Bar -->
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="flex items-center gap-1.5 text-slate-400">
+              <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+              Cost Share: <strong id="costShareLabel" class="text-slate-200 font-semibold tabular-nums">0%</strong>
+            </span>
+            <span class="flex items-center gap-1.5 text-slate-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              Profit Share: <strong id="profitShareLabel" class="text-emerald-400 font-semibold tabular-nums">0%</strong>
+            </span>
+          </div>
+
+          <div class="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden flex p-0.5 border border-white/[0.05]">
+            <div
+              id="costBar"
+              style="width: 0%"
+              class="h-full bg-slate-500 rounded-l-full transition-all duration-300 ease-out"
+            ></div>
+            <div
+              id="profitBar"
+              style="width: 0%"
+              class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-r-full transition-all duration-300 ease-out"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
-</div>
 
-<script>
-  const slider = document.getElementById("gp-slider");
-  const gpInput = document.getElementById("gp");
-  const gpDisplay = document.getElementById("gp-display");
+  <script>
+    (function () {
+      // DOM Elements
+      const costInput = document.getElementById('costInput');
+      const sellPriceInput = document.getElementById('sellPriceInput');
+      const marginInput = document.getElementById('marginInput');
 
-  function updateGP(value) {
-    gpInput.value = value;
-    slider.value = value;
-    gpDisplay.textContent = `${value}%`;
-  }
+      const costWrapper = document.getElementById('costWrapper');
+      const sellWrapper = document.getElementById('sellWrapper');
+      const marginWrapper = document.getElementById('marginWrapper');
 
-  slider.addEventListener("input", () => {
-    updateGP(slider.value);
-  });
+      const calcSellBtn = document.getElementById('calcSellBtn');
+      const calcCostBtn = document.getElementById('calcCostBtn');
+      const calcGpBtn = document.getElementById('calcGpBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const presetPills = document.querySelectorAll('.preset-pill');
 
-  gpInput.addEventListener("input", () => {
-    const value = parseFloat(gpInput.value);
+      const feedbackBanner = document.getElementById('feedbackBanner');
+      const feedbackText = document.getElementById('feedbackText');
 
-    if (!isNaN(value) && value >= 0 && value <= 99) {
-      slider.value = value;
-      gpDisplay.textContent = `${value}%`;
-    } else {
-      gpDisplay.textContent = gpInput.value ? `${gpInput.value}%` : "—";
-    }
-  });
+      const statusBadge = document.getElementById('statusBadge');
+      const grossProfitDisplay = document.getElementById('grossProfitDisplay');
+      const markupDisplay = document.getElementById('markupDisplay');
+      const costShareLabel = document.getElementById('costShareLabel');
+      const profitShareLabel = document.getElementById('profitShareLabel');
+      const costBar = document.getElementById('costBar');
+      const profitBar = document.getElementById('profitBar');
 
-  function calcSell() {
-    const cost = parseFloat(document.getElementById("cost").value);
-    const gp = parseFloat(gpInput.value) / 100;
+      // Currency & Percentage Formatters
+      const currencyFormatter = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
 
-    if (isNaN(cost) || isNaN(gp) || cost < 0 || gp < 0 || gp >= 1) {
-      document.getElementById("result").textContent = "Enter a valid cost and GP% below 100.";
-      return;
-    }
+      function formatNumberInput(val) {
+        if (!isFinite(val)) return '';
+        return Number(val.toFixed(2)).toString();
+      }
 
-    const sellPrice = cost / (1 - gp);
+      // Show validation or status banner
+      function showFeedback(message, type = 'error') {
+        feedbackText.textContent = message;
+        feedbackBanner.classList.remove(
+          'hidden',
+          'bg-rose-500/15', 'border', 'border-rose-500/30', 'text-rose-300',
+          'bg-emerald-500/15', 'border-emerald-500/30', 'text-emerald-300'
+        );
 
-    document.getElementById("result").textContent =
-      `Sell Price: $${sellPrice.toFixed(2)}`;
+        if (type === 'error') {
+          feedbackBanner.classList.add('bg-rose-500/15', 'border', 'border-rose-500/30', 'text-rose-300');
+        } else {
+          feedbackBanner.classList.add('bg-emerald-500/15', 'border', 'border-emerald-500/30', 'text-emerald-300');
+        }
+      }
 
-    document.getElementById("sell").value = sellPrice.toFixed(2);
-  }
+      function hideFeedback() {
+        feedbackBanner.classList.add('hidden');
+      }
 
-  function calcCost() {
-    const sell = parseFloat(document.getElementById("sell").value);
-    const gp = parseFloat(gpInput.value) / 100;
+      // Trigger subtle highlight animation on newly calculated input wrapper
+      function pulseWrapper(wrapper) {
+        wrapper.classList.remove('highlight-calc');
+        void wrapper.offsetWidth; // trigger reflow
+        wrapper.classList.add('highlight-calc');
+      }
 
-    if (isNaN(sell) || isNaN(gp) || sell < 0 || gp < 0 || gp >= 1) {
-      document.getElementById("result").textContent = "Enter a valid sell price and GP% below 100.";
-      return;
-    }
+      // Sync active state of preset pills with margin input
+      function syncPresetPills() {
+        const currentVal = parseFloat(marginInput.value);
+        presetPills.forEach((pill) => {
+          const presetVal = parseFloat(pill.dataset.preset);
+          if (!isNaN(currentVal) && Math.abs(currentVal - presetVal) < 0.001) {
+            pill.className = 'preset-pill px-2.5 py-1 rounded-lg text-xs font-medium tabular-nums bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all';
+          } else {
+            pill.className = 'preset-pill px-2.5 py-1 rounded-lg text-xs font-medium tabular-nums bg-white/[0.04] text-slate-300 hover:bg-white/[0.1] hover:text-white border border-white/[0.06] transition-all';
+          }
+        });
+      }
 
-    const cost = sell * (1 - gp);
+      // Update live summary breakdown card whenever valid values exist
+      function updateSummary() {
+        const cost = parseFloat(costInput.value);
+        const sell = parseFloat(sellPriceInput.value);
 
-    document.getElementById("result").textContent =
-      `Cost: $${cost.toFixed(2)}`;
+        if (!isNaN(cost) && !isNaN(sell) && sell > 0 && cost >= 0) {
+          const grossProfit = sell - cost;
+          const gpPercent = (grossProfit / sell) * 100;
+          const markupPercent = cost > 0 ? (grossProfit / cost) * 100 : Infinity;
 
-    document.getElementById("cost").value = cost.toFixed(2);
-  }
+          grossProfitDisplay.textContent = currencyFormatter.format(grossProfit);
+          grossProfitDisplay.className = grossProfit >= 0
+            ? 'text-xl sm:text-2xl font-bold text-emerald-400 tabular-nums tracking-tight'
+            : 'text-xl sm:text-2xl font-bold text-rose-400 tabular-nums tracking-tight';
 
-  function calcGP() {
-    const cost = parseFloat(document.getElementById("cost").value);
-    const sell = parseFloat(document.getElementById("sell").value);
+          markupDisplay.textContent = isFinite(markupPercent)
+            ? `${markupPercent.toFixed(2)}%`
+            : '∞%';
 
-    if (isNaN(cost) || isNaN(sell) || sell <= 0 || cost < 0) {
-      document.getElementById("result").textContent = "Enter a valid cost and sell price.";
-      return;
-    }
+          // Share calculations clamped between 0 and 100 for visual bar
+          const clampedProfitShare = Math.max(0, Math.min(100, gpPercent));
+          const clampedCostShare = Math.max(0, Math.min(100, 100 - clampedProfitShare));
 
-    const gp = ((sell - cost) / sell) * 100;
+          costShareLabel.textContent = `${clampedCostShare.toFixed(1)}%`;
+          profitShareLabel.textContent = `${clampedProfitShare.toFixed(1)}%`;
 
-    updateGP(gp.toFixed(2));
+          costBar.style.width = `${clampedCostShare}%`;
+          profitBar.style.width = `${clampedProfitShare}%`;
 
-    document.getElementById("result").textContent =
-      `Gross Profit Margin: ${gp.toFixed(2)}%`;
-  }
-</script>
+          // Update status badge
+          if (grossProfit > 0) {
+            statusBadge.textContent = 'Profitable';
+            statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/25';
+          } else if (grossProfit === 0) {
+            statusBadge.textContent = 'Break-even';
+            statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/25';
+          } else {
+            statusBadge.textContent = 'Negative Margin';
+            statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-500/15 text-rose-300 border border-rose-500/25';
+          }
+        } else {
+          grossProfitDisplay.textContent = '$0.00';
+          grossProfitDisplay.className = 'text-xl sm:text-2xl font-bold text-white tabular-nums tracking-tight';
+          markupDisplay.textContent = '0.00%';
+          costShareLabel.textContent = '0%';
+          profitShareLabel.textContent = '0%';
+          costBar.style.width = '0%';
+          profitBar.style.width = '0%';
+          statusBadge.textContent = 'Awaiting values';
+          statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-400';
+        }
+      }
 
+      // 1. Calculate Sell Price = Cost / (1 - GP%)
+      function calculateSellPrice() {
+        hideFeedback();
+        const cost = parseFloat(costInput.value);
+        const margin = parseFloat(marginInput.value);
+
+        if (isNaN(cost) || cost < 0) {
+          showFeedback('Please enter a valid Cost ($0 or greater) to calculate Sell Price.');
+          costInput.focus();
+          return;
+        }
+        if (isNaN(margin) || margin >= 100 || margin <= -1000) {
+          showFeedback('Gross Profit Margin must be less than 100% to calculate a valid Sell Price.');
+          marginInput.focus();
+          return;
+        }
+
+        const sellPrice = cost / (1 - margin / 100);
+        sellPriceInput.value = sellPrice.toFixed(2);
+        pulseWrapper(sellWrapper);
+        updateSummary();
+      }
+
+      // 2. Calculate Cost = Sell Price * (1 - GP%)
+      function calculateCost() {
+        hideFeedback();
+        const sell = parseFloat(sellPriceInput.value);
+        const margin = parseFloat(marginInput.value);
+
+        if (isNaN(sell) || sell <= 0) {
+          showFeedback('Please enter a Sell Price greater than $0 to calculate Cost.');
+          sellPriceInput.focus();
+          return;
+        }
+        if (isNaN(margin) || margin >= 100) {
+          showFeedback('Gross Profit Margin must be less than 100% to calculate Cost.');
+          marginInput.focus();
+          return;
+        }
+
+        const cost = sell * (1 - margin / 100);
+        costInput.value = Math.max(0, cost).toFixed(2);
+        pulseWrapper(costWrapper);
+        updateSummary();
+      }
+
+      // 3. Calculate GP% = ((Sell Price - Cost) / Sell Price) * 100
+      function calculateGP() {
+        hideFeedback();
+        const cost = parseFloat(costInput.value);
+        const sell = parseFloat(sellPriceInput.value);
+
+        if (isNaN(cost) || cost < 0) {
+          showFeedback('Please enter a valid Cost ($0 or greater) to calculate GP%.');
+          costInput.focus();
+          return;
+        }
+        if (isNaN(sell) || sell <= 0) {
+          showFeedback('Please enter a Sell Price greater than $0 to calculate GP%.');
+          sellPriceInput.focus();
+          return;
+        }
+
+        const gpPercent = ((sell - cost) / sell) * 100;
+        marginInput.value = gpPercent.toFixed(2);
+        syncPresetPills();
+        pulseWrapper(marginWrapper);
+        updateSummary();
+      }
+
+      // Preset Pill Click Handlers
+      presetPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          hideFeedback();
+          marginInput.value = pill.dataset.preset;
+          syncPresetPills();
+          pulseWrapper(marginWrapper);
+
+          // Smart convenience: if Cost is entered (and Sell Price isn't, or user wants instant update), auto-calculate Sell Price
+          const cost = parseFloat(costInput.value);
+          const sell = parseFloat(sellPriceInput.value);
+          if (!isNaN(cost) && cost > 0) {
+            calculateSellPrice();
+          } else if (!isNaN(sell) && sell > 0) {
+            calculateCost();
+          }
+        });
+      });
+
+      // Reset All Fields
+      resetBtn.addEventListener('click', () => {
+        costInput.value = '';
+        sellPriceInput.value = '';
+        marginInput.value = '20';
+        hideFeedback();
+        syncPresetPills();
+        updateSummary();
+        costInput.focus();
+      });
+
+      // Button Event Listeners
+      calcSellBtn.addEventListener('click', calculateSellPrice);
+      calcCostBtn.addEventListener('click', calculateCost);
+      calcGpBtn.addEventListener('click', calculateGP);
+
+      // Live Input Listeners
+      costInput.addEventListener('input', () => {
+        hideFeedback();
+        updateSummary();
+      });
+
+      sellPriceInput.addEventListener('input', () => {
+        hideFeedback();
+        updateSummary();
+      });
+
+      marginInput.addEventListener('input', () => {
+        hideFeedback();
+        syncPresetPills();
+      });
+
+      // Initialize state
+      syncPresetPills();
+      updateSummary();
+    })();
+  </script>
 </body>
 </html>
